@@ -1,4 +1,4 @@
-name: Tests
+name: CI
 
 on:
   pull_request:
@@ -10,7 +10,9 @@ on:
 # github.event.pull_request.number = PR number
 # github.ref = if trigger is a push, use the branch name instead
 # A new push to a pull request cancels its older run. A push to main never
-# cancels, because the older run can be in the middle of a deploy.
+# cancels a run that has started, because that run can be in the middle of a
+# deploy. GitHub keeps only one waiting run per group, so a newer push to main
+# still cancels a run that waits; the newer run deploys its commits as well.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

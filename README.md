@@ -9,7 +9,7 @@ Website, Rails powered!
 * Rails 8.0
 
 ### Development Setup
-Changes should be added via pull request, as `main` has a CI action that deploys on merge. The application relies on a PostgreSQL instance for its database, so make sure to set that up for your local environment.
+Changes should be added via pull request, as a merge to `main` deploys to production (see [Deploying to Production](#deploying-to-production)). The application relies on a PostgreSQL instance for its database, so make sure to set that up for your local environment.
 
 ActionText is wired up (and pulls in ActiveStorage), so `libvips` is required even though no page currently uses uploads.
 
@@ -43,6 +43,8 @@ To run the application locally, in two separate consoles:
 ### Deploying to Production
 This application is deployed via Dockerfile, so changes that will affect dependencies, etc should be reflected in the `Dockerfile`.
 
-A push to `main` runs the tests, and the `deploy` job in `.github/workflows/tests.yml` deploys only after they pass. To push without a deploy, put `[skip deploy]` in the message of the last commit; the tests still run.
+A push to `main` runs the tests, and the `deploy` job in `.github/workflows/tests.yml` deploys only after they pass. The job reads the message of the commit that lands on `main`: if it contains `[skip deploy]` (in any case), the tests run and the deploy does not. A squash merge builds that message from the PR title and every commit message on the branch, so a commit that only mentions the marker also skips the deploy. Edit the squash message at merge time to add or remove it.
+
+A newer push to `main` cancels a run that waits for an older one. If the newer push skips the deploy, the commits of the cancelled run do not reach production either, so after a skipped deploy check that the commit before it deployed.
 
 
