@@ -18,12 +18,12 @@ ENV RAILS_ENV="production" \
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
-# Install packages needed to build gems and node modules
+# Install packages needed to build gems
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential curl git libpq-dev libvips libyaml-dev node-gyp pkg-config python-is-python3
+    apt-get install --no-install-recommends -y build-essential curl git libpq-dev libvips libyaml-dev pkg-config
 
-# Install JavaScript dependencies — Node version is read from .node-version.
-# The official nodejs.org build has every release on its release day, and the
+# Install Node — the version is read from .node-version. The official
+# nodejs.org build has each release with no third-party lag, and the
 # SHASUMS256.txt check stops the build on a corrupt or partial download.
 COPY .node-version /tmp/.node-version
 ENV PATH=/usr/local/node/bin:$PATH

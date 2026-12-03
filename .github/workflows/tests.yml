@@ -54,6 +54,12 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
+      # npm ci fails when package.json and package-lock.json do not agree, as
+      # the Docker build does. The npm install that jsbundling and cssbundling
+      # run in assets:precompile then has nothing to change.
+      - name: Install node modules
+        run: npm ci
+
       - name: Set up Project
         uses: ./.github/actions/setup-services
 
@@ -81,7 +87,9 @@ jobs:
 
       - name: Push to dokku
         # Pinned to the v1.10.0 commit, because this step receives the deploy
-        # key. A moving branch or tag would run new code with that key.
+        # key and a moving branch would run new code with it. The action builds
+        # from the dokku/ci-docker-image:0.17.0 tag, which the Dokku project can
+        # still push again; this pin does not cover that image.
         uses: dokku/github-action@cc7dec1d2b9fed249a14ae462bc953bba436f78c
         with:
           branch: main
