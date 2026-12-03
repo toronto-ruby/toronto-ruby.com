@@ -3,13 +3,17 @@ name: Tests
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 # github.workflow = Workflow name
 # github.event.pull_request.number = PR number
 # github.ref = if trigger is a push, use the branch name instead
+# A new push to a pull request cancels its older run. A push to main never
+# cancels, because the older run can be in the middle of a deploy.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -48,3 +52,31 @@ jobs:
 
       - name: Run tests
         run: bundle exec rails test:all
+
+  # Deploys main only after the tests pass. Pull requests run the tests and
+  # skip this job. "[skip deploy]" in the message of the last commit of a push
+  # also skips it, but the tests still run.
+  deploy:
+    needs: tests
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !contains(github.event.head_commit.message, '[skip deploy]')
+    runs-on: ubuntu-latest
+    name: Deploy
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to dokku
+        uses: dokku/github-action@master
+        with:
+          branch: main
+          git_remote_url: ${{ secrets.GIT_REMOTE_URL }}
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Deploy Notify
+        uses: honeybadger-io/github-notify-deploy-action@v1
+        with:
+          api_key: ${{ secrets.HONEYBADGER_API_KEY }}

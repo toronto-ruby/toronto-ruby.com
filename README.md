@@ -43,4 +43,6 @@ To run the application locally, in two separate consoles:
 ### Deploying to Production
 This application is deployed via Dockerfile, so changes that will affect dependencies, etc should be reflected in the `Dockerfile`.
 
+A push to `main` runs the tests, and the `deploy` job in `.github/workflows/tests.yml` deploys only after they pass. To push without a deploy, put `[skip deploy]` in the message of the last commit; the tests still run.
+
 
