@@ -46,6 +46,14 @@ jobs:
         with:
           bundler-cache: true
 
+      # The asset build runs on this Node, so CI tests the version that the
+      # Docker build installs.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
       - name: Set up Project
         uses: ./.github/actions/setup-services
 
@@ -72,7 +80,9 @@ jobs:
           fetch-depth: 0
 
       - name: Push to dokku
-        uses: dokku/github-action@master
+        # Pinned to the v1.10.0 commit, because this step receives the deploy
+        # key. A moving branch or tag would run new code with that key.
+        uses: dokku/github-action@cc7dec1d2b9fed249a14ae462bc953bba436f78c
         with:
           branch: main
           git_remote_url: ${{ secrets.GIT_REMOTE_URL }}

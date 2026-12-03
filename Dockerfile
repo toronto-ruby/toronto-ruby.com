@@ -22,13 +22,24 @@ FROM base AS build
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential curl git libpq-dev libvips libyaml-dev node-gyp pkg-config python-is-python3
 
-# Install JavaScript dependencies — Node version is read from .node-version
+# Install JavaScript dependencies — Node version is read from .node-version.
+# The official nodejs.org build has every release on its release day, and the
+# SHASUMS256.txt check stops the build on a corrupt or partial download.
 COPY .node-version /tmp/.node-version
 ENV PATH=/usr/local/node/bin:$PATH
 RUN NODE_VERSION="$(tr -d '[:space:]' < /tmp/.node-version)" && \
-    curl -sL https://github.com/nodenv/node-build/archive/master.tar.gz | tar xz -C /tmp/ && \
-    /tmp/node-build-master/bin/node-build "${NODE_VERSION}" /usr/local/node && \
-    rm -rf /tmp/node-build-master /tmp/.node-version
+    case "$(dpkg --print-architecture)" in \
+      amd64) NODE_ARCH=x64 ;; \
+      arm64) NODE_ARCH=arm64 ;; \
+      *) echo "No Node build for $(dpkg --print-architecture)" >&2; exit 1 ;; \
+    esac && \
+    NODE_TARBALL="node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.gz" && \
+    cd /tmp && \
+    curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/${NODE_TARBALL}" && \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " ${NODE_TARBALL}\$" | sha256sum -c - && \
+    mkdir -p /usr/local/node && \
+    tar -xzf "${NODE_TARBALL}" -C /usr/local/node --strip-components=1 && \
+    rm -f "${NODE_TARBALL}" /tmp/.node-version
 
 # Install application gems
 COPY .ruby-version Gemfile Gemfile.lock ./
@@ -38,7 +49,7 @@ RUN bundle install && \
 
 # Install node modules
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
 # Copy application code
 COPY . .
