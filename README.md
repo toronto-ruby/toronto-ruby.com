@@ -3,8 +3,8 @@
 Website, Rails powered!
 
 ### Requirements
-* Ruby 4.0.3
-* node >= 24
+* Ruby: the version in `.ruby-version`
+* Node: the version in `.node-version`
 * PSQL >= 14
 * Rails 8.0
 
@@ -12,6 +12,8 @@ Website, Rails powered!
 Changes should be added via pull request, as a merge to `main` deploys to production (see [Deploying to Production](#deploying-to-production)). The application relies on a PostgreSQL instance for its database, so make sure to set that up for your local environment.
 
 ActionText is wired up (and pulls in ActiveStorage), so `libvips` is required even though no page currently uses uploads.
+
+`.ruby-version` and `.node-version` set the Ruby and Node versions; the `Gemfile` and the `Dockerfile` Node install read them. `.tool-versions` holds the same versions for asdf, and `ARG RUBY_VERSION` in the `Dockerfile` holds the Ruby version for the base image. To change a version, change it in all of these files: CI fails when they do not agree. After a Ruby change, run `bundle install` so that `Gemfile.lock` records the new version, because CI and the Docker build do not update the lockfile. Node versions come from node-build, so a Node release is available only after node-build adds it.
 
 The database and storage configurations are provided in a `.sample` file, make sure you copy those and rename them to the correct `.yml` file. These files are git ignored, so you can set up your local environment as needed.
 
