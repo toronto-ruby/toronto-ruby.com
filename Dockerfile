@@ -2,7 +2,7 @@
 
 # Source of truth for Ruby is .ruby-version. The CI "check-versions" action
 # enforces that this ARG default stays aligned with it.
-ARG RUBY_VERSION=4.0.3
+ARG RUBY_VERSION=4.0.10
 FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -31,7 +31,7 @@ RUN NODE_VERSION="$(tr -d '[:space:]' < /tmp/.node-version)" && \
     rm -rf /tmp/node-build-master /tmp/.node-version
 
 # Install application gems
-COPY Gemfile Gemfile.lock ./
+COPY .ruby-version Gemfile Gemfile.lock ./
 RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
