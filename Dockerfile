@@ -22,8 +22,8 @@ FROM base AS build
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential curl git libpq-dev libvips libyaml-dev pkg-config
 
-# Install Node — the version is read from .node-version. The official
-# nodejs.org build has each release with no third-party lag, and the
+# Install Node — the version is read from .node-version. nodejs.org
+# publishes each official release with no third-party lag, and the
 # SHASUMS256.txt check stops the build on a corrupt or partial download.
 COPY .node-version /tmp/.node-version
 ENV PATH=/usr/local/node/bin:$PATH

@@ -80,23 +80,25 @@ jobs:
     runs-on: ubuntu-latest
     name: Deploy
 
+    # Each action in this job is pinned to a release commit, because the job
+    # holds the deploy key and the Honeybadger key, and a moving tag would run
+    # new code with them. Checkout writes the tree that the Dokku step pushes.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Push to dokku
-        # Pinned to the v1.10.0 commit, because this step receives the deploy
-        # key and a moving branch would run new code with it. The action builds
-        # from the dokku/ci-docker-image:0.17.0 tag, which the Dokku project can
-        # still push again; this pin does not cover that image.
-        uses: dokku/github-action@cc7dec1d2b9fed249a14ae462bc953bba436f78c
+        # The action builds from the dokku/ci-docker-image:0.17.0 tag, which
+        # the Dokku project can still push again; the pin does not cover that
+        # image.
+        uses: dokku/github-action@cc7dec1d2b9fed249a14ae462bc953bba436f78c # v1.10.0
         with:
           branch: main
           git_remote_url: ${{ secrets.GIT_REMOTE_URL }}
           ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
 
       - name: Deploy Notify
-        uses: honeybadger-io/github-notify-deploy-action@v1
+        uses: honeybadger-io/github-notify-deploy-action@6c1f2e7d10bad73c5925f5cd8524da1107f9882d # v1.1.0
         with:
           api_key: ${{ secrets.HONEYBADGER_API_KEY }}
