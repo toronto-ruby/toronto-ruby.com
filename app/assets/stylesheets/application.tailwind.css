@@ -1,8 +1,96 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --color-beige: #fff8ef;
+
+  --color-ruby-50: #fef2f2;
+  --color-ruby-100: #fee2e2;
+  --color-ruby-200: #fecaca;
+  --color-ruby-300: #fca5a5;
+  --color-ruby-400: #f87171;
+  --color-ruby-500: #d64045;
+  --color-ruby-600: #dc2626;
+  --color-ruby-700: #b91c1c;
+  --color-ruby-800: #991b1b;
+  --color-ruby-900: #7f1d1d;
+  --color-ruby: #d64045;
+
+  --color-coffee: #34312d;
+  --color-cream: #fdfbf7;
+  --color-charcoal: #1a1918;
+
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: Cal Sans, Inter, system-ui, sans-serif;
+
+  /* `both` holds the first keyframe during an inline animation-delay, so a
+     delayed element stays hidden until its animation starts. */
+  --animate-fade-in: fadeIn 0.5s ease-in-out both;
+  --animate-slide-up: slideUp 0.5s ease-out both;
+
+  --shadow-soft:
+    0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(214, 64, 69, 0.1);
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/*
+  Tailwind's preflight gives borders `currentcolor` and buttons the default
+  cursor. The views' bare `border` classes rely on gray-200 borders, and their
+  buttons rely on a pointer cursor. To remove a rule here, first add a border
+  colour or `cursor-pointer` to each element that depends on it.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-soft text-white bg-ruby-500 hover:bg-ruby-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center px-6 py-3 border border-ruby-200 text-base font-medium rounded-full text-ruby-600 bg-white hover:bg-ruby-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-md;
+}
+
+@utility card {
+  @apply bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 overflow-hidden;
+}
+
+@utility gradient-text {
+  @apply bg-linear-to-r from-ruby-500 to-ruby-700 bg-clip-text text-transparent;
+}
 
 @layer base {
   body {
@@ -21,30 +109,16 @@
     @apply text-xl md:text-2xl font-medium text-charcoal;
   }
   
+  /* A plain line-height, not @apply leading-relaxed: that utility also sets
+     --tw-leading, which text-* utilities read before their own line height,
+     so every <p class="text-xl"> would take the relaxed leading. */
   p {
-    @apply text-gray-700 leading-relaxed;
+    @apply text-gray-700;
+    line-height: var(--leading-relaxed);
   }
   
   a {
     @apply transition-colors duration-200;
-  }
-}
-
-@layer components {
-  .btn-primary {
-    @apply inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-soft text-white bg-ruby-500 hover:bg-ruby-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5;
-  }
-  
-  .btn-secondary {
-    @apply inline-flex items-center px-6 py-3 border border-ruby-200 text-base font-medium rounded-full text-ruby-600 bg-white hover:bg-ruby-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-md;
-  }
-  
-  .card {
-    @apply bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 overflow-hidden;
-  }
-  
-  .gradient-text {
-    @apply bg-gradient-to-r from-ruby-500 to-ruby-700 bg-clip-text text-transparent;
   }
 }
 
@@ -79,18 +153,32 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Custom animations */
-.animate-in {
-  animation: fade-in 0.5s ease-in-out;
+/* Rich text editor in the admin event form. Trix renders its own toolbar and
+   editor elements, so the wrapper styles them here instead of with classes.
+   The wrapper draws the border, so the editor drops the one trix.css gives it. */
+.prose-editor {
+  @apply rounded-lg border border-gray-300 overflow-hidden shadow-xs;
 }
 
-.animate-up {
-  animation: slide-up 0.5s ease-out;
+.prose-editor:focus-within {
+  @apply ring-1 ring-ruby-500 border-ruby-500;
+}
+
+.prose-editor trix-editor {
+  @apply min-h-[150px] px-4 py-3 border-0 rounded-none;
+}
+
+.prose-editor trix-toolbar {
+  @apply border-b border-gray-200 px-2;
+}
+
+.prose-editor trix-editor:empty:not(:focus)::before {
+  @apply text-gray-400;
 }
 
 /* ConvertKit form input overrides for better visibility */
 .formkit-form[data-uid="4c3ae9b5e4"] .formkit-input {
-  @apply px-4 py-3 border border-gray-300 rounded-lg shadow-sm transition-colors;
+  @apply px-4 py-3 border border-gray-300 rounded-lg shadow-xs transition-colors;
   border-color: rgb(209, 213, 219) !important;
 }
 

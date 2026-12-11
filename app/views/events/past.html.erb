@@ -38,12 +38,12 @@
     <div class="space-y-8">
       <% if @events.any? %>
         <% @events.group_by { |event| event.start_at.year }.sort.reverse.each do |year, year_events| %>
-          <div class="animate-up">
+          <div class="animate-slide-up">
             <!-- Year Header -->
             <div class="flex items-center mb-6">
-              <div class="flex-grow border-t border-gray-300"></div>
+              <div class="grow border-t border-gray-300"></div>
               <span class="px-4 text-lg font-semibold text-gray-700 bg-white"><%= year %></span>
-              <div class="flex-grow border-t border-gray-300"></div>
+              <div class="grow border-t border-gray-300"></div>
             </div>
             
             <!-- Events for this year -->
@@ -67,7 +67,7 @@
 
     <!-- CTA Section -->
     <div class="mt-16 text-center">
-      <div class="card p-8 bg-gradient-to-br from-ruby-50 to-white">
+      <div class="card p-8 bg-linear-to-br from-ruby-50 to-white">
         <h3 class="text-2xl font-semibold mb-4">Don't Miss Our Next Event</h3>
         <p class="text-gray-600 mb-6">
           Join our newsletter to get notified about upcoming Toronto Ruby meetups
