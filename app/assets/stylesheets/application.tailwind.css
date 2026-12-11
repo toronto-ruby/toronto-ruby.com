@@ -1,8 +1,92 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --color-beige: #fff8ef;
+
+  --color-ruby-50: #fef2f2;
+  --color-ruby-100: #fee2e2;
+  --color-ruby-200: #fecaca;
+  --color-ruby-300: #fca5a5;
+  --color-ruby-400: #f87171;
+  --color-ruby-500: #d64045;
+  --color-ruby-600: #dc2626;
+  --color-ruby-700: #b91c1c;
+  --color-ruby-800: #991b1b;
+  --color-ruby-900: #7f1d1d;
+  --color-ruby: #d64045;
+
+  --color-coffee: #34312d;
+  --color-cream: #fdfbf7;
+  --color-charcoal: #1a1918;
+
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: Cal Sans, Inter, system-ui, sans-serif;
+
+  --animate-fade-in: fadeIn 0.5s ease-in-out;
+  --animate-slide-up: slideUp 0.5s ease-out;
+
+  --shadow-soft:
+    0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(214, 64, 69, 0.1);
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-soft text-white bg-ruby-500 hover:bg-ruby-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center px-6 py-3 border border-ruby-200 text-base font-medium rounded-full text-ruby-600 bg-white hover:bg-ruby-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-md;
+}
+
+@utility card {
+  @apply bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 overflow-hidden;
+}
+
+@utility gradient-text {
+  @apply bg-linear-to-r from-ruby-500 to-ruby-700 bg-clip-text text-transparent;
+}
 
 @layer base {
   body {
@@ -21,30 +105,16 @@
     @apply text-xl md:text-2xl font-medium text-charcoal;
   }
   
+  /* A plain line-height, not @apply leading-relaxed: that utility also sets
+     --tw-leading, which text-* utilities read before their own line height,
+     so every <p class="text-xl"> would take the relaxed leading. */
   p {
-    @apply text-gray-700 leading-relaxed;
+    @apply text-gray-700;
+    line-height: var(--leading-relaxed);
   }
   
   a {
     @apply transition-colors duration-200;
-  }
-}
-
-@layer components {
-  .btn-primary {
-    @apply inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-soft text-white bg-ruby-500 hover:bg-ruby-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5;
-  }
-  
-  .btn-secondary {
-    @apply inline-flex items-center px-6 py-3 border border-ruby-200 text-base font-medium rounded-full text-ruby-600 bg-white hover:bg-ruby-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ruby-500 transition-all duration-200 hover:shadow-md;
-  }
-  
-  .card {
-    @apply bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 overflow-hidden;
-  }
-  
-  .gradient-text {
-    @apply bg-gradient-to-r from-ruby-500 to-ruby-700 bg-clip-text text-transparent;
   }
 }
 
@@ -90,7 +160,7 @@ html {
 
 /* ConvertKit form input overrides for better visibility */
 .formkit-form[data-uid="4c3ae9b5e4"] .formkit-input {
-  @apply px-4 py-3 border border-gray-300 rounded-lg shadow-sm transition-colors;
+  @apply px-4 py-3 border border-gray-300 rounded-lg shadow-xs transition-colors;
   border-color: rgb(209, 213, 219) !important;
 }
 
