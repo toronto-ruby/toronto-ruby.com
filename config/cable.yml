@@ -1,7 +1,7 @@
 # The async adapter keeps pub/sub inside one Ruby process, because the Dokku
 # host runs no Redis. A broadcast reaches only the clients of the process that
-# sends it, so send broadcasts from Puma: one from `rails console`, a runner or
-# a second Puma worker reaches no client.
+# sends it, so send broadcasts from Puma: a broadcast from `rails console`, a
+# runner or a second Puma worker reaches no client.
 development:
   adapter: async
 

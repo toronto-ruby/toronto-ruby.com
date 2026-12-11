@@ -76,7 +76,7 @@ RUN apt-get update -qq && \
 
 # jemalloc fragments memory less than glibc malloc under Puma's threads, so
 # the process holds less memory over time. The ENV preloads it into every
-# process of the container, also `dokku run` and the postdeploy migration.
+# process of the container, including `dokku run` and the postdeploy migration.
 ENV LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Copy built artifacts: gems, application
