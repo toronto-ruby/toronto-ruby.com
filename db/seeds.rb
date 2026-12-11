@@ -27,21 +27,19 @@ sponsors = [
   }
 ]
 
-15.times do
-  sponsor = sponsors.sample
-  before_after = rand(10) > 5
-  now = Time.now.utc
-  time = before_after ? now + rand(7).days : now - rand(7).days
-  Event.create(
-    name: SecureRandom.hex(8),
-    location: "Location #{SecureRandom.hex(8)}",
-    description: "Description #{SecureRandom.hex(8)}",
-    sponsor: sponsor[:name],
-    sponsor_logo: sponsor[:logo],
-    sponsor_link: sponsor[:link],
-    status: :published,
-    start_at: time
-  )
+# The README has admins run db:seed again to sync their accounts, so the sample
+# events are keyed by name: every run finds the same 15.
+1.upto(15) do |n|
+  Event.find_or_create_by!(name: "Sample event #{n}") do |event|
+    sponsor = sponsors.sample
+    event.location = "Sample location #{n}"
+    event.description = "Sample description #{n}"
+    event.sponsor = sponsor[:name]
+    event.sponsor_logo = sponsor[:logo]
+    event.sponsor_link = sponsor[:link]
+    event.status = :published
+    event.start_at = Time.now.utc + rand(-7..7).days
+  end
 end
 
 events = [
