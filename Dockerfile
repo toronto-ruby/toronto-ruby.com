@@ -70,8 +70,14 @@ FROM base
 
 # Install packages needed for deployment
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libvips postgresql-client && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client && \
+    ln -s "/usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2" /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# jemalloc fragments memory less than glibc malloc under Puma's threads, so
+# the process holds less memory over time. The ENV preloads it into every
+# process of the container, also `dokku run` and the postdeploy migration.
+ENV LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Copy built artifacts: gems, application
 COPY --from=build /usr/local/bundle /usr/local/bundle
