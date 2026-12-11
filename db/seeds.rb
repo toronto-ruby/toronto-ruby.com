@@ -122,4 +122,4 @@ events.each do |attributes|
   end
 end
 
-Rake::Task['admins:sync'].invoke
+User.sync_admins!

@@ -1,11 +1,6 @@
 require 'test_helper'
-require 'rake'
 
 class SeedsTest < ActiveSupport::TestCase
-  setup do
-    Rails.application.load_tasks unless Rake::Task.task_defined?('admins:sync')
-  end
-
   test 'running the seeds again creates no events' do
     load_seeds
     assert_no_difference('Event.count') { load_seeds }
