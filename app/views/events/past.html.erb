@@ -38,7 +38,7 @@
     <div class="space-y-8">
       <% if @events.any? %>
         <% @events.group_by { |event| event.start_at.year }.sort.reverse.each do |year, year_events| %>
-          <div class="animate-up">
+          <div class="animate-slide-up">
             <!-- Year Header -->
             <div class="flex items-center mb-6">
               <div class="grow border-t border-gray-300"></div>

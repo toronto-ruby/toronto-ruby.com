@@ -110,27 +110,3 @@
     </div>
   </div>
 <% end %>
-
-<style>
-  /* Rich text editor styling */
-  .prose-editor {
-    @apply rounded-lg border border-gray-300 overflow-hidden shadow-sm;
-  }
-  
-  .prose-editor:focus-within {
-    @apply ring-1 ring-ruby-500 border-ruby-500;
-  }
-  
-  .prose-editor trix-editor {
-    @apply min-h-[150px] px-4 py-3;
-  }
-  
-  .prose-editor trix-toolbar {
-    @apply border-b border-gray-200 px-2;
-  }
-  
-  /* Ensure trix editor has consistent padding */
-  .prose-editor trix-editor:empty:not(:focus)::before {
-    @apply text-gray-400;
-  }
-</style>
