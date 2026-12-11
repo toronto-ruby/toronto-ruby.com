@@ -23,6 +23,13 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal original_token, @admin.session_token
   end
 
+  test 'POST /login returns to the admin page that asked for sign in' do
+    get new_admin_event_path
+    post login_path, params: { username: 'trbadmin', password: 'admin' }
+
+    assert_redirected_to new_admin_event_path
+  end
+
   test 'POST /login normalizes username case and whitespace' do
     post login_path, params: { username: ' TRBADMIN ', password: 'admin' }
     assert_redirected_to admin_events_path
