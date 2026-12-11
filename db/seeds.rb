@@ -27,21 +27,23 @@ sponsors = [
   }
 ]
 
-15.times do
-  sponsor = sponsors.sample
-  before_after = rand(10) > 5
-  now = Time.now.utc
-  time = before_after ? now + rand(7).days : now - rand(7).days
-  Event.create(
-    name: SecureRandom.hex(8),
-    location: "Location #{SecureRandom.hex(8)}",
-    description: "Description #{SecureRandom.hex(8)}",
-    sponsor: sponsor[:name],
-    sponsor_logo: sponsor[:logo],
-    sponsor_link: sponsor[:link],
-    status: :published,
-    start_at: time
-  )
+# Events are keyed by name, so every run finds the rows an earlier run created
+# and leaves local edits alone. The random values stay inside the block: outside
+# it, every run would move the sample events to new dates and sponsors.
+# Production gets no sample events, because they are published to the site.
+unless Rails.env.production?
+  1.upto(15) do |n|
+    Event.find_or_create_by!(name: "Sample event #{n}") do |event|
+      sponsor = sponsors.sample
+      event.location = "Sample location #{n}"
+      event.description = "Sample description #{n}"
+      event.sponsor = sponsor[:name]
+      event.sponsor_logo = sponsor[:logo]
+      event.sponsor_link = sponsor[:link]
+      event.status = :published
+      event.start_at = Time.now.utc + rand(-7..7).days
+    end
+  end
 end
 
 events = [
@@ -114,17 +116,10 @@ events = [
   }
 ]
 
-events.each do |event|
-  e = Event.find_or_initialize_by(event.except(:location, :description))
-  e.location = event[:location]
-  e.description = event[:description]
-  e.save!
+events.each do |attributes|
+  Event.find_or_create_by!(name: attributes[:name]) do |event|
+    event.assign_attributes(attributes.except(:name))
+  end
 end
 
-admins = Rails.application.credentials.admins ||
-         (Rails.env.production? ? raise('admins missing from credentials') : [{ username: 'trbadmin', password: 'admin' }])
-admins.each do |attrs|
-  user = User.find_or_initialize_by(username: attrs[:username])
-  user.password = attrs[:password]
-  user.save!
-end
+User.sync_admins!
