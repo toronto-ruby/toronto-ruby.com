@@ -1,0 +1,21 @@
+# Postgres for development, tests and CI, on the version production runs (Dokku: postgres:18.7).
+# config/database.yml repeats the port and login. The port is not 5432, so that the database
+# does not collide with a host Postgres or with other apps' databases.
+# bin/dev, bin/setup and the CI test job start it; for tests alone: docker compose up -d --wait db
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+volumes:
+  db:

@@ -3,6 +3,9 @@
 # Ignore git directory.
 /.git/
 
+# Ignore the development database container.
+/compose.yml
+
 # Ignore bundler config.
 /.bundle
 
