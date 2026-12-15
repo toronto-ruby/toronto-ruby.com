@@ -13,7 +13,9 @@ services:
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      # Over TCP: on a new volume the image first runs a temporary server on the socket only,
+      # and a socket check passes before the real server accepts connections.
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
       interval: 2s
       timeout: 5s
       retries: 15

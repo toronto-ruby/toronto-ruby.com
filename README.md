@@ -13,11 +13,13 @@ You do not need a local PostgreSQL install.
 ### Development Setup
 Changes should be added via pull request, as a merge to `main` deploys to production (see [Deploying to Production](#deploying-to-production)).
 
-Development, tests and CI use the PostgreSQL container in `compose.yml`, on the same version as production. It listens on `localhost:5436` with the user and password `postgres`, and `config/database.yml` already points at it, so there is nothing to configure. Its data lives in a Docker volume and stays when the container stops.
+Development, tests and CI use the PostgreSQL container in `compose.yml`, on the same version as production. `compose.yml` sets its version, port and login, and `config/database.yml` already points at it, so there is nothing to configure. Its data lives in a Docker volume and stays when the container stops.
 
 ActionText is wired up (and pulls in ActiveStorage), so `libvips` is required even though no page currently uses uploads.
 
 `.ruby-version` and `.node-version` set the Ruby and Node versions; the `Gemfile` and the `Dockerfile` Node install read them. `.tool-versions` holds the same versions for asdf, and `ARG RUBY_VERSION` in the `Dockerfile` holds the Ruby version for the base image. To change a version, change it in all of these files: CI fails when they do not agree. After a Ruby change, run `bundle install` so that `Gemfile.lock` records the new version, because CI and the Docker build do not update the lockfile. CI and the Docker build install the official Node release; asdf installs Node through node-build, which can add a new release some days after it comes out.
+
+The `postgres` image in `compose.yml` pins the PostgreSQL version that production runs on Dokku. CI cannot compare the two, so when the production database is upgraded, change the image to the same version.
 
 The storage configuration is provided in a `.sample` file. Copy it to `config/storage.yml`, which is git ignored, so you can set up your local environment as needed.
 
@@ -31,20 +33,21 @@ The storage configuration is provided in a `.sample` file. Copy it to `config/st
 This should get the application setup and ready to run.
 
 #### Moving from a local PostgreSQL
-`config/database.yml` used to be git ignored and copied from a sample. It is now in the repository, so `git pull` stops with an error while your old copy is in place. Move it aside first, then pull and continue from step 5 above:
+`config/database.yml` used to be git ignored and copied from a sample. It is now in the repository, so `git pull` stops with an error while your old copy is in place. Move it aside first, then pull and continue from the step that starts the database:
 
 ```
 mv config/database.yml tmp/database.yml.old
 git pull
 ```
 
-The container starts with empty databases, and `db:setup` seeds them. To keep the data of your old development database, dump it from your local PostgreSQL and load the dump into the container in place of `db:setup`:
+The container starts with empty databases, and `db:setup` seeds them. To keep the data of your old development database, dump it from your local PostgreSQL and load the dump into the container in place of `db:setup`. If your old `database.yml` set a host, user or password, give them to `pg_dump` with `-h` and `-U`. `db:prepare` then runs the migrations that the dump does not have yet.
 
 ```
-pg_dump --no-owner site_v2_development > tmp/site_v2_development.sql
+pg_dump --no-owner --no-privileges site_v2_development > tmp/site_v2_development.sql
 docker compose up -d --wait db
 bin/rails db:create
-docker compose exec -T db psql -U postgres site_v2_development < tmp/site_v2_development.sql
+docker compose exec -T db psql -U postgres -v ON_ERROR_STOP=1 site_v2_development < tmp/site_v2_development.sql
+bin/rails db:prepare
 ```
 
 When the container works for you, you can delete `tmp/database.yml.old` and stop or uninstall your local PostgreSQL.

@@ -1,11 +1,11 @@
-name: Set up db and storage config
+name: Set up database and storage config
 description: Start the database and set up the storage configuration.
 
 runs:
   using: "composite"
   steps:
     # The same Postgres as development: compose.yml owns its version, port and login.
-    - name: Set up db and storage configuration
+    - name: Set up database and storage configuration
       shell: bash
       run: |
         docker compose up --detach --wait db
