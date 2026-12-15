@@ -37,8 +37,7 @@
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 
-# Ignore local database setup
-/config/database.yml
+# Ignore local storage setup
 /config/storage.yml
 
 /app/assets/builds/*

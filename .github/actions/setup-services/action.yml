@@ -1,14 +1,13 @@
-name: Set up db and storage config
-description: Set up db and storage configurations.
+name: Set up database and storage config
+description: Start the database and set up the storage configuration.
 
 runs:
   using: "composite"
   steps:
-    - name: Set up db and storage configuration
+    # The same Postgres as development: compose.yml owns its version, port and login.
+    - name: Set up database and storage configuration
       shell: bash
       run: |
-        cp config/database.yml.sample config/database.yml
+        docker compose up --detach --wait db
         cp config/storage.yml.sample config/storage.yml
         RAILS_ENV=test bundle exec rails db:setup
-
-
