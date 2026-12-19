@@ -54,8 +54,7 @@ RUN npm ci
 # Copy application code
 COPY . .
 
-# Use sample configs
-RUN mv config/database.yml.production config/database.yml 2>/dev/null || true
+# Use the production storage config
 RUN mv config/storage.yml.production config/storage.yml 2>/dev/null || true
 
 # Precompile bootsnap code for faster boot times
